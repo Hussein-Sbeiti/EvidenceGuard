@@ -23,7 +23,7 @@ function renderer(aiStatus) {
   };
   const context = vm.createContext({document, window: {addEventListener() {}}, location: {hash: "scan"},
     fetch: path => path === "/api/ai/status" ? Promise.resolve({ok: true, json: async () => aiStatus}) : new Promise(() => {})});
-  const script = readFileSync(new URL("../../app/static/app.js", import.meta.url), "utf8").replace(/^import .*;\n/gm, "");
+  const script = readFileSync(new URL("../../app/static/app.js", import.meta.url), "utf8").replace(/\r?\n/g, "\r\n").replace(/^import .*;\r?\n/gm, "");
   vm.runInContext(script, context);
   return {render: ai => context.renderAI(ai), get: id => document.querySelector(id)};
 }

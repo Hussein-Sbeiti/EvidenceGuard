@@ -56,7 +56,7 @@ test('project renderer keeps uploaded paths and trace labels as text', async () 
   };
   const context = vm.createContext({document, buildFileTree});
   const source = readFileSync(new URL('../../app/static/project-ui.js', import.meta.url), 'utf8')
-    .replace(/^import .*;\n/gm, '').replaceAll('export function', 'function');
+    .replace(/\r?\n/g, '\r\n').replace(/^import .*;\r?\n/gm, '').replaceAll('export function', 'function');
   vm.runInContext(source, context);
   const bad = '<img src=x onerror=alert(1)>';
   context.renderFileTree(element(), [{file: `folder/${bad}.py`, description: 'scanned'}]);
