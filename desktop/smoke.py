@@ -39,7 +39,10 @@ def main():
                 if process.poll() is not None:
                     raise RuntimeError('Frozen launcher exited: ' + process.stdout.read().decode(errors='replace'))
                 try:
-                    url = json.loads((data / 'launcher.lock').read_bytes()[1:])['url']
+                    # Windows locks byte zero; read only the unlocked URL region.
+                    with (data / 'launcher.lock').open('rb', buffering=0) as lock:
+                        lock.seek(1)
+                        url = json.load(lock)['url']
                     if urlsplit(url).hostname != '127.0.0.1':
                         raise ValueError('Launcher did not bind to loopback.')
                     base = url.removesuffix('/setup')
