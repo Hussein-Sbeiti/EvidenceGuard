@@ -1,4 +1,5 @@
-import {selectUploadFiles, formatBytes, buildReadableReport, apiErrorMessage} from "./ui-utils.mjs?v=ollama-2";
+import {renderFileTree, renderProjectAnalysis} from "./project-ui.js?v=evidence-guard-3";
+import {selectUploadFiles, formatBytes, buildReadableReport, apiErrorMessage} from "./ui-utils.mjs?v=evidence-guard-3";
 import {renderDependencies} from "./dependency-ui.js";
 
 const $ = selector => document.querySelector(selector);
@@ -35,7 +36,7 @@ function showView(focus = false) {
     if (link.dataset.view === name) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  document.title = `${viewNames[name]} · Vulnerability Scanner`;
+  document.title = `${viewNames[name]} · Evidence Guard`;
   if (focus && requested !== "main") $(`#${name}View h1`).focus();
 }
 window.addEventListener("hashchange", () => showView(true));
@@ -69,8 +70,10 @@ function selectFiles(files) {
   $("#selected").textContent = `${selection.accepted.length} file(s) ready · ${formatBytes(selection.totalBytes)}${skipped ? ` · ${skipped} skipped` : ""}`;
   const list = $("#selectionList");
   list.replaceChildren();
-  for (const file of selection.accepted) appendFile(list, file.webkitRelativePath || file.name, formatBytes(file.size));
-  for (const file of selection.skipped) appendFile(list, file.file, `Skipped: ${file.reason}`);
+  renderFileTree(list, [
+    ...selection.accepted.map(file => ({file: file.webkitRelativePath || file.name, description: formatBytes(file.size)})),
+    ...selection.skipped.map(file => ({file: file.file, description: `Skipped: ${file.reason}`})),
+  ]);
   $("#selectionDetails").hidden = !list.childElementCount;
   $("#selectionDetails").open = Boolean(skipped || selection.error);
   setStatus(status, selection.error || (!selection.accepted.length ? "Choose supported source files or manifests. Use Choose folder to select a project directory." : ""), Boolean(selection.error));
@@ -95,7 +98,33 @@ for (const eventName of ["dragleave", "drop"]) dropzone.addEventListener(eventNa
   event.preventDefault();
   dropzone.classList.remove("dragging");
 });
-dropzone.addEventListener("drop", event => selectFiles(event.dataTransfer.files));
+dropzone.addEventListener("drop", async event => {
+  if (scanning) return;
+  const entries = [...(event.dataTransfer.items || [])].map(item => item.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.some(entry => entry.isDirectory)) return selectFiles(event.dataTransfer.files);
+  const files = [];
+  async function walk(entry, prefix = "") {
+    const path = prefix + entry.name;
+    if (entry.isFile) {
+      const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+      Object.defineProperty(file, 'webkitRelativePath', {value: path});
+      files.push(file);
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      let batch;
+      do {
+        batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+        for (const child of batch) await walk(child, path + '/');
+      } while (batch.length);
+    }
+  }
+  try {
+    for (const entry of entries) await walk(entry);
+    selectFiles(files);
+  } catch {
+    setStatus(status, 'Unable to read the dropped folder. Use Choose folder to try again.', true);
+  }
+});
 
 async function loadConfig() {
   try {
@@ -221,8 +250,11 @@ function renderReport(data) {
   $("#scanFilesSummary").textContent = `${data.files_scanned.length} file(s) scanned · ${data.skipped_files.length} skipped — review files`;
   const files = $("#scanFilesList");
   files.replaceChildren();
-  for (const file of data.files_scanned) appendFile(files, file.file, `${file.lines} line(s) scanned`);
-  for (const file of data.skipped_files) appendFile(files, file.file, `Skipped: ${file.reason}`);
+  renderFileTree(files, [
+    ...data.files_scanned.map(file => ({file: file.file, description: `${file.lines} line(s) scanned`})),
+    ...data.skipped_files.map(file => ({file: file.file, description: `Skipped: ${file.reason}`})),
+  ]);
+  renderProjectAnalysis(data);
   $("#scanFiles").open = data.skipped_files.length > 0;
   const warnings = $("#analysisWarnings");
   warnings.replaceChildren();

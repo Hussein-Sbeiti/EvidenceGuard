@@ -128,4 +128,4 @@ class BrowserAssetTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(dict(output[0]['headers'])[b'cache-control'], b'no-store')
             if path == '/':
                 body = b''.join(message.get('body', b'') for message in output)
-                self.assertIn(b'/static/app.js?v=ollama-2', body)
+                self.assertIn(b'/static/app.js?v=evidence-guard-3', body)

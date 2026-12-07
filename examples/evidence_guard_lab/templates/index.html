@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence Guard · Vulnerable Lab</title>
+<style>
+:root{font:16px system-ui;color:#e7ecfa;background:#101523}body{max-width:880px;margin:4rem auto;padding:0 1.5rem}h1{font-size:2.7rem;margin:.5rem 0}header p{color:#a8b4cc;max-width:65ch}.badge{color:#f3c969;font-size:.8rem;letter-spacing:.12em}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin:2rem 0}section{background:#192237;padding:1.4rem;border:1px solid #303b55;border-radius:12px}h2{font-size:1.1rem;margin-top:0}label{display:block;color:#bac7de;font-size:.9rem}input{box-sizing:border-box;width:100%;margin:.6rem 0 1rem;padding:.7rem;border:1px solid #4a5671;border-radius:6px;background:#101523;color:white}button{border:0;border-radius:6px;background:#9fbaff;color:#101523;padding:.65rem 1rem;font-weight:700;cursor:pointer}pre{padding:1.5rem;background:#192237;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}footer{color:#a8b4cc;font-size:.9rem}
+</style>
+<header><span class="badge">LOCAL SECURITY TRAINING</span><h1>Evidence Guard Lab</h1><p>A deliberately vulnerable, ten-file application. Practice tracing request input through routes, services, query builders, and database or command execution.</p></header>
+<main>
+<section><h2>Account directory</h2><form data-endpoint="/api/accounts"><label for="name">Account name</label><input id="name" name="name" value="alice"><button>Find account</button></form></section>
+<section><h2>Expression calculator</h2><form data-endpoint="/api/calculate"><label for="expression">Expression</label><input id="expression" name="expression" value="2 + 2"><button>Calculate</button></form></section>
+<section><h2>Report generator</h2><form data-endpoint="/api/report"><label for="label">Report label</label><input id="label" name="label" value="demo"><button>Generate report</button></form></section>
+</main><h2>Response</h2><pre id="output" aria-live="polite">Choose an exercise above.</pre>
+<footer>Intentionally unsafe. Uses fake accounts and an in-memory database. Run only on your own machine. Scan this entire folder in Evidence Guard.</footer>
+<script src="/static/app.js"></script>
+</html>

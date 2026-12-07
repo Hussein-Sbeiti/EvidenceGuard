@@ -65,6 +65,7 @@ class TrainingDataTests(unittest.TestCase):
         self.assertEqual(set(p.name for p in (self.root / 'one').iterdir()),
                          {'manifest.json', 'explanation.train.jsonl', 'explanation.validation.jsonl'})
         for name, digest in one['file_sha256'].items():
+            self.assertNotIn(b'\r\n', (self.root / 'one' / name).read_bytes())
             self.assertEqual(hashlib.sha256((self.root / 'one' / name).read_bytes()).hexdigest(), digest)
         with self.assertRaises(FileExistsError):
             prepare(path, self.root / 'one')

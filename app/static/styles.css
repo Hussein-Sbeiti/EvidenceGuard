@@ -31,7 +31,7 @@ h3 { font-size: 1rem; line-height: 1.45; }
 p { line-height: 1.65; }
 .sidebar { width: 242px; position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; padding: 34px 20px 24px; background: #1b2635; color: #d7e0eb; }
 .brand { display: flex; align-items: center; gap: 12px; margin: 0 6px 56px; color: #f3f6fb; text-decoration: none; font-size: 1.08rem; font-weight: 650; }
-.brand-mark { display: grid; place-items: center; height: 38px; width: 36px; border: 1px solid #7a91ad; border-radius: 10px 10px 16px 16px; color: #bfd6f3; font-size: 1.05rem; }
+.brand-mark { display: grid; place-items: center; height: 38px; width: 36px; flex-shrink: 0; border: 1px solid #7a91ad; border-radius: 10px 10px 16px 16px; color: #bfd6f3; font-size: 1.05rem; }
 .brand-subtitle { display: block; margin-top: 5px; font-size: .57rem; letter-spacing: .16em; color: #9aadc3; font-weight: 500; }
 .workspace-label { font-size: .63rem; letter-spacing: .14em; font-weight: 650; color: #9aaec6; padding: 0 14px 15px; }
 nav { display: grid; gap: 7px; }
@@ -174,3 +174,12 @@ details { min-width: 0; }
 .code-findings > summary .muted { font-size: .78rem; font-weight: 400; }
 .code-findings .section-heading { margin-top: 18px; }
 .ai-description { white-space: pre-wrap; line-height: 1.7; }
+
+/* Expandable project paths and evidence chains. */
+.file-tree, .file-tree ul { list-style: none; padding-left: 1.1rem; }
+.file-tree { max-height: 25rem; overflow: auto; padding: .75rem; border: 1px solid var(--border, #ddd); border-radius: 8px; }
+.file-tree li { padding: .25rem 0; overflow-wrap: anywhere; }
+.file-tree summary { cursor: pointer; font-weight: 600; }
+.file-tree .file-reason { margin-left: .75rem; font-size: .8rem; }
+.flow-trace { padding-left: 1.5rem; }
+.flow-trace li { margin: .5rem 0; overflow-wrap: anywhere; }

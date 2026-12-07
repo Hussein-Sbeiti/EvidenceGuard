@@ -13,8 +13,8 @@ its exact digest before this release configuration can select it.
 ## User experience
 
 1. Download the package for your operating system and processor, then extract it.
-2. Open `VulnAI-Scanner.exe` on Windows, `VulnAI-Scanner.app` on macOS, or
-   `VulnAI-Scanner` on Linux. Keep the whole extracted folder together on Windows
+2. Open `EvidenceGuard.exe` on Windows, `EvidenceGuard.app` on macOS, or
+   `EvidenceGuard` on Linux. Keep the whole extracted folder together on Windows
    and Linux; it contains the bundled Python libraries.
 3. The browser shows first-time setup, including download progress and retry.
    Existing matching models are reused. If no Ollama service is available, the
@@ -143,8 +143,8 @@ resource checks, strict ad-hoc code-signature verification, and live local
 server/scan/quit checks. It then verifies both archive checksums, architecture,
 release version, and clean source commit before uploading these four assets:
 
-- `VulnAI-Scanner-darwin-arm64.zip` and its `.sha256` file for Apple Silicon.
-- `VulnAI-Scanner-darwin-x86_64.zip` and its `.sha256` file for Intel Macs.
+- `EvidenceGuard-darwin-arm64.zip` and its `.sha256` file for Apple Silicon.
+- `EvidenceGuard-darwin-x86_64.zip` and its `.sha256` file for Intel Macs.
 
 Only the publish job receives permission to write release assets, and only when
 an existing release tag is explicitly supplied. Existing Linux files, release
@@ -184,3 +184,18 @@ For a trained release:
 
 Users download the finished inference model; they do not install PyTorch or train
 on their machines. Training remains a separate development workflow.
+
+
+## v0.2.0 release publication
+
+New downloads and executable bundles use `EvidenceGuard`; per-user app data paths remain compatible. v0.1.0 release assets retain their original names. Release notes are maintained in [v0.2.0-preview.md](releases/v0.2.0-preview.md).
+
+Create a draft preview release pointing at the committed source version (`desktop/release.json` must match the tag), then dispatch:
+
+```bash
+gh workflow run desktop-preview.yml --ref main -f release_tag=v0.2.0-preview
+```
+
+The workflow checks out that tag on all four native runners, runs backend and frontend tests, builds packages, and performs frozen startup/scan/quit smoke checks. The publish job verifies checksums, platform/architecture, version, clean source provenance, and the exact release-tag commit before uploading all packages and a separate ten-file lab ZIP. It publishes the draft only after those checks and uploads pass. Existing published releases and duplicate asset names are rejected. Only the publish job receives repository write permission. An empty release tag builds Actions artifacts without publishing.
+
+The Windows export newline mismatch and equal-timestamp review ordering found in the older workflow are fixed in this release. Full setup/model-download and browser QA remain separate from these native CI checks.

@@ -2,7 +2,7 @@
 
 <img src="assets/branding/evidenceguard-logo.png" alt="EvidenceGuard shield, code brackets, and verification check logo" width="112" height="112">
 
-<h1>EvidenceGuard</h1>
+<h1>Evidence Guard</h1>
 
 
 <p><strong>Find risky code. Inspect the evidence. Review the fix.</strong></p>
@@ -11,7 +11,7 @@
 
 <p>
   <a href="https://github.com/Hussein-Sbeiti/EvidenceGuard/releases"><img src="https://img.shields.io/github/v/release/Hussein-Sbeiti/EvidenceGuard?include_prereleases&amp;label=release&amp;color=3b82f6" alt="Latest preview release"></a>
-  <a href="#download-and-run"><img src="https://img.shields.io/badge/desktop-Linux%20%7C%20macOS-7c3aed" alt="Linux and macOS desktop previews"></a>
+  <a href="#download-and-run"><img src="https://img.shields.io/badge/desktop-Linux%20%7C%20Windows%20%7C%20macOS-7c3aed" alt="Linux, Windows and macOS desktop previews"></a>
   <a href="#run-from-source"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or newer for source setup"></a>
   <a href="#local-ai"><img src="https://img.shields.io/badge/AI-local%20Ollama-64748b" alt="Optional local AI with Ollama"></a>
   <a href="TODO.md"><img src="https://img.shields.io/badge/status-research%20preview-f59e0b" alt="Research preview"></a>
@@ -42,17 +42,18 @@
 
    | Computer | Download | Open after extracting |
    | --- | --- | --- |
-   | Linux x86-64 | `VulnAI-Scanner-linux-x86_64.tar.gz` | `VulnAI-Scanner` |
-   | Mac with Apple Silicon (M series) | `VulnAI-Scanner-darwin-arm64.zip` | `VulnAI-Scanner.app` |
-   | Mac with an Intel processor | `VulnAI-Scanner-darwin-x86_64.zip` | `VulnAI-Scanner.app` |
+   | Linux x86-64 | `EvidenceGuard-linux-x86_64.tar.gz` | `EvidenceGuard` |
+   | Windows x86-64 | `EvidenceGuard-windows-x86_64.zip` | `EvidenceGuard.exe` |
+   | Mac with Apple Silicon (M series) | `EvidenceGuard-darwin-arm64.zip` | `EvidenceGuard.app` |
+   | Mac with an Intel processor | `EvidenceGuard-darwin-x86_64.zip` | `EvidenceGuard.app` |
 
 3. Extract the whole archive, then open the app. Keep the extracted Linux folder together.
 4. Your browser opens the local setup page. First-time AI setup downloads the runtime and model; keep internet connected and allow several minutes and at least **10 GB free disk space**. You can open the scanner and use rule checks while AI setup runs.
 5. Once setup finishes, the scanner opens automatically. Later launches reuse the installed files and can work offline. Use **App setup and quit** in the sidebar when you want to stop the local server.
 
-Choose the named app package above; GitHub's **Source code** archives are for developer setup. Windows packaging is planned for a later round.
+Choose the named app package above; GitHub's **Source code** archives are for developer setup. Each package has a matching `.sha256` checksum. The v0.1.0 archives retain their older filenames.
 
-**Preview status:** the Mac apps are not Apple-notarized, so macOS may block opening them. The Linux download is a development-host preview; compatibility with older distributions still needs testing. See [desktop setup and limitations](docs/DESKTOP_DISTRIBUTION.md) for platform verification, storage locations, and release details.
+**Preview status:** the Mac apps are not Apple-notarized, so macOS may block opening them. The Linux download targets Ubuntu 22.04; wider distribution compatibility still needs testing. See [desktop setup and limitations](docs/DESKTOP_DISTRIBUTION.md) for platform verification, storage locations, and release details.
 
 ---
 
@@ -132,6 +133,7 @@ Frontend checks require Node.js:
 ```bash
 node tests/frontend/ui-utils.test.mjs
 node tests/frontend/ai-ui.test.mjs
+node tests/frontend/project-ui.test.mjs
 node --check app/static/app.js
 ```
 
@@ -148,3 +150,16 @@ The [65 synthetic evaluation cases](evaluation/README.md) still await independen
 | [Training plan](docs/AI_TRAINING_PLAN.md) | Scope, data, lightweight fine-tuning, and evaluation |
 | [Training pilot](training/README.md) | Tokenizer preflight, review workflow, and the local AMD target |
 | [Project backlog](TODO.md) | Completed work and next steps |
+
+
+### Folder trees, cross-file evidence, and a practice site
+
+Select a project folder to explore an expandable source tree. Evidence Guard also traces supported Python request inputs across imported helpers to risky SQL, code, shell and deserialization operations. The results show candidate paths with file and line evidence, plus coverage limits.
+
+The [project analysis guide](docs/PROJECT_ANALYSIS.md) explains the implementation and next steps for larger codebases. It also covers the **10-file vulnerable website** in `examples/evidence_guard_lab`:
+
+```bash
+python3 -B examples/evidence_guard_lab/main.py
+```
+
+Open `http://127.0.0.1:8010`, then select that lab folder in the scanner. The deliberately unsafe lab is for local practice only.

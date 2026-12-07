@@ -16,7 +16,7 @@ def verified_files(directory, tag):
     files = []
     commits = set()
     for arch in ('arm64', 'x86_64'):
-        archive = directory / f'VulnAI-Scanner-darwin-{arch}.zip'
+        archive = directory / f'EvidenceGuard-darwin-{arch}.zip'
         checksum = archive.with_name(archive.name + '.sha256')
         fields = checksum.read_text().split()
         with archive.open('rb') as stream:
@@ -24,8 +24,8 @@ def verified_files(directory, tag):
         if fields != [actual, archive.name]:
             raise ValueError('Package checksum mismatch: ' + archive.name)
         with zipfile.ZipFile(archive) as source:
-            metadata = json.loads(source.read('VulnAI-Scanner.app/Contents/Resources/build-info.json'))
-            if 'VulnAI-Scanner.app/Contents/MacOS/VulnAI-Scanner' not in source.namelist():
+            metadata = json.loads(source.read('EvidenceGuard.app/Contents/Resources/build-info.json'))
+            if 'EvidenceGuard.app/Contents/MacOS/EvidenceGuard' not in source.namelist():
                 raise ValueError('Mac app executable missing: ' + archive.name)
         if metadata.get('platform') != 'darwin' or metadata.get('architecture') != arch:
             raise ValueError('Mac package architecture does not match its filename.')

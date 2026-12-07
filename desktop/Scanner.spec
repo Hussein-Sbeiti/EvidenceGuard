@@ -20,13 +20,13 @@ a = Analysis([str(root / 'run_scanner.py')], pathex=[str(root)], binaries=binari
              excludes=['torch', 'transformers', 'peft', 'trl', 'pytest', 'IPython'],
              noarchive=False)
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='VulnAI-Scanner',
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='EvidenceGuard',
           debug=False, strip=False, upx=False, console=sys.platform.startswith('linux'))
-collection = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='VulnAI-Scanner')
+collection = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='EvidenceGuard')
 if sys.platform == 'darwin':
     release = json.loads((root / 'desktop' / 'release.json').read_text())
     version = release['app_version'].split('-', 1)[0]
-    app = BUNDLE(collection, name='VulnAI-Scanner.app', bundle_identifier='edu.csc733.vulnaiscanner',
-                 version=version, info_plist={'CFBundleDisplayName': 'Vulnerability AI Scanner',
+    app = BUNDLE(collection, name='EvidenceGuard.app', bundle_identifier='edu.csc733.vulnaiscanner',
+                 version=version, info_plist={'CFBundleDisplayName': 'Evidence Guard',
                                              'CFBundleVersion': version,
                                              'LSMinimumSystemVersion': '14.0'})

@@ -4,6 +4,8 @@ These files are intentionally insecure fixtures. Upload them to the scanner;
 do not execute, build, deploy, or install old dependencies for them. All
 credential-looking strings are fake. No exploit payloads are included.
 
+The separate [Evidence Guard lab](../docs/PROJECT_ANALYSIS.md#ten-file-vulnerable-lab) is a runnable, loopback-only 10-file practice website with its own instructions.
+
 ## Repeat the website test
 
 1. Open <http://127.0.0.1:8001> while the test server is running. Port 8000 was

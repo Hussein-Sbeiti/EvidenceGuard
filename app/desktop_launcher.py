@@ -132,7 +132,7 @@ def main():
     except Exception as error:
         logging.exception('Desktop launcher failed')
         page = directory / 'startup-error.html'
-        page.write_text('<!doctype html><meta charset="utf-8"><title>Scanner startup</title>'
+        page.write_text('<!doctype html><meta charset="utf-8"><title>Evidence Guard startup</title>'
                         '<h1>The scanner could not start</h1><p>' + html.escape(str(error)) +
                         '</p><p>Details are in launcher.log in this folder.</p>', encoding='utf-8')
         if not args.no_browser:

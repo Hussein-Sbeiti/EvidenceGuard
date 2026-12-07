@@ -16,7 +16,8 @@ export function selectUploadFiles(files, config) {
     const dot = file.name.lastIndexOf(".");
     const extension = dot < 0 ? "" : file.name.slice(dot).toLowerCase();
     let reason = "";
-    if (!config.supported_extensions.includes(extension) && !(config.manifest_filenames || []).includes(file.name.toLowerCase())) reason = "Unsupported file extension";
+    if (name.replaceAll("\\", "/").split("/").slice(0, -1).some(part => IGNORED_FOLDERS.has(part))) reason = "Generated, dependency, or private directory";
+    else if (!config.supported_extensions.includes(extension) && !(config.manifest_filenames || []).includes(file.name.toLowerCase())) reason = "Unsupported file extension";
     else if (file.size > config.limits.file_bytes) reason = "Exceeds the per-file size limit";
     if (reason) skipped.push({file: name, reason});
     else accepted.push(file);
@@ -36,7 +37,7 @@ export function formatBytes(bytes) {
 
 export function buildReadableReport(data) {
   const summary = data.summary;
-  const lines = ["VULNERABILITY SCANNER REPORT", `Completed: ${data.completed_at}`, "",
+  const lines = ["EVIDENCE GUARD REPORT", `Completed: ${data.completed_at}`, "",
     `${summary.files_scanned} file(s) scanned; ${summary.findings} heuristic finding(s).`,
     `Critical: ${summary.critical || 0}; high: ${summary.high}; medium: ${summary.medium}; low: ${summary.low || 0}.`,
     `Online lookup: ${data.online_lookup ? "enabled" : "disabled"}`, "", "FILES"];
@@ -53,6 +54,17 @@ export function buildReadableReport(data) {
       `${finding.file}:${finding.line} (${finding.rule_id})`, `${finding.cwe}: ${finding.cwe_name || "Software weakness"}`,
       `Why: ${finding.description}`, `Source: ${finding.evidence}`, `Recommendation: ${finding.recommendation}`,
       `Example fix: ${finding.fix_example}`);
+  }
+  if (data.project_analysis) {
+    const project = data.project_analysis;
+    lines.push("", "CROSS-FILE ANALYSIS", `Status: ${project.status}`, project.notice);
+    for (const warning of project.warnings) lines.push(`Warning: ${warning}`);
+    for (const edge of project.edges) lines.push(`${edge.source}:${edge.line} -> ${edge.target} (${edge.kind}${edge.symbol ? ": " + edge.symbol : ""})`);
+    for (const flow of project.flows) {
+      lines.push("", `[Candidate] ${flow.title} (${flow.cwe})`);
+      for (const step of flow.trace) lines.push(`${step.file}:${step.line} — ${step.label}`);
+      lines.push(`Recommendation: ${flow.recommendation}`);
+    }
   }
   if (data.dependencies?.length || data.manifest_issues?.length || data.files_scanned.some(file => file.kind === "manifest")) {
     lines.push("", "DEPENDENCY INVENTORY", `OSV lookup: ${data.dependency_lookup ? "enabled" : "disabled"}`, data.dependency_notice || "");
@@ -95,4 +107,27 @@ export function buildReadableReport(data) {
   }
   lines.push("", data.notice, "", "Reports contain flagged source snippets. Review before sharing.");
   return lines.join("\n");
+}
+
+
+const IGNORED_FOLDERS = new Set(['.git', '.env', '.aws', '.venv', 'venv', '.venv-desktop', '.venv-preflight', 'node_modules', '__pycache__', '.cache', 'dist', 'build']);
+
+/** Preserve distinct same-named files in nested folders. */
+export function buildFileTree(entries) {
+  const root = new Map();
+  for (const entry of entries) {
+    const parts = entry.file.replaceAll("\\", "/").split("/").filter(part => part && part !== '.' && part !== '..');
+    let children = root;
+    for (const [index, name] of parts.entries()) {
+      const directory = index < parts.length - 1;
+      const key = (directory ? 'd:' : 'f:') + name;
+      if (!children.has(key)) children.set(key, directory ? {name, children: new Map()} : {name, description: entry.description});
+      if (directory) children = children.get(key).children;
+    }
+  }
+  function flatten(children) {
+    return [...children.values()].sort((a, b) => Number(Boolean(b.children)) - Number(Boolean(a.children)) || a.name.localeCompare(b.name))
+      .map(node => node.children ? {name: node.name, children: flatten(node.children)} : node);
+  }
+  return flatten(root);
 }

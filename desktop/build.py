@@ -23,11 +23,11 @@ def main():
     system, arch = platform.system().lower(), platform.machine().lower()
     arch = {'amd64': 'x86_64', 'aarch64': 'arm64'}.get(arch, arch)
     if system == 'darwin':
-        bundle = dist / 'VulnAI-Scanner.app'
-        executable = bundle / 'Contents' / 'MacOS' / 'VulnAI-Scanner'
+        bundle = dist / 'EvidenceGuard.app'
+        executable = bundle / 'Contents' / 'MacOS' / 'EvidenceGuard'
     else:
-        bundle = dist / 'VulnAI-Scanner'
-        executable = bundle / ('VulnAI-Scanner.exe' if system == 'windows' else 'VulnAI-Scanner')
+        bundle = dist / 'EvidenceGuard'
+        executable = bundle / ('EvidenceGuard.exe' if system == 'windows' else 'EvidenceGuard')
     subprocess.run([str(executable), '--self-test'], cwd=build, check=True, timeout=60)
     versions = sorted(({'name': d.metadata['Name'], 'version': d.version}
                        for d in importlib.metadata.distributions()), key=lambda d: d['name'].lower())
@@ -51,7 +51,7 @@ def main():
             raise RuntimeError('Developer-only file found in package: ' + str(path))
     archives = ROOT / '.cache' / 'desktop-artifacts'
     archives.mkdir(parents=True, exist_ok=True)
-    name = f'VulnAI-Scanner-{system}-{arch}'
+    name = f'EvidenceGuard-{system}-{arch}'
     if system == 'darwin':
         archive = archives / (name + '.zip')
         subprocess.run(['ditto', '-c', '-k', '--keepParent', str(bundle), str(archive)], check=True)

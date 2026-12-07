@@ -213,7 +213,7 @@ def prepare(path, output):
     files['manifest.json'] = json.dumps(manifest, indent=2) + '\n'
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     for name, value in files.items():
-        with (output / name).open('x', encoding='utf-8') as stream:
+        with (output / name).open('x', encoding='utf-8', newline='\n') as stream:
             stream.write(value)
     return manifest
 

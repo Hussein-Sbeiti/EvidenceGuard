@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>Scan source · Vulnerability Scanner</title>
+    <title>Scan source · Evidence Guard</title>
     <link rel="stylesheet" href="/static/styles.css">
-    <script type="module" src="/static/app.js?v=ollama-2"></script>
+    <script type="module" src="/static/app.js?v=evidence-guard-3"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
     <aside class="sidebar" aria-label="Scanner workspace">
-      <a class="brand" href="#scan"><span class="brand-mark" aria-hidden="true">V</span><span>Vulnerability<span class="brand-subtitle">SCANNER WORKSPACE</span></span></a>
+      <a class="brand" href="#scan"><span class="brand-mark" aria-hidden="true">EG</span><span>Evidence Guard<span class="brand-subtitle">SCANNER WORKSPACE</span></span></a>
       <div class="workspace-label">WORKSPACE</div>
       <nav aria-label="Main navigation">
         <a href="#scan" data-view="scan" aria-current="page"><span aria-hidden="true">01</span> Scan source</a>
@@ -37,7 +37,7 @@
             </div>
             <p id="uploadLimits" class="muted">Loading upload limits…</p>
             <p id="selected" class="selection-summary" aria-live="polite">No files selected.</p>
-            <details id="selectionDetails" hidden><summary>Review selected and skipped files</summary><ul id="selectionList" class="file-list"></ul></details>
+            <details id="selectionDetails" hidden><summary>Explore selected folder tree</summary><ul id="selectionList" class="file-tree"></ul></details>
             <div class="scan-options"><div class="panel-heading"><h2>Database references</h2><span class="step-label">OPTIONAL</span></div>
               <label class="checkbox-row"><input id="onlineLookup" type="checkbox"><span><strong>Look up CVE IDs mentioned in source</strong><span class="muted">Send only CVE IDs to CVE.org and NVD. Source code stays local.</span></span></label>
               <p id="lookupLimit" class="muted">References require software and affected-version review.</p>
@@ -50,7 +50,7 @@
               <button id="checkAI" class="secondary" type="button">Check local AI</button>
               <p id="aiConnection" class="muted" role="status" aria-live="polite"></p>
             </div>
-            <div class="scan-actions"><button class="primary" id="scanButton" type="button" disabled>Scan selected files <span aria-hidden="true">→</span></button><span class="muted">Files are read in memory.</span></div>
+            <div class="scan-actions"><button class="primary" id="scanButton" type="button" disabled>Scan selected files <span aria-hidden="true">→</span></button><span class="muted">Files are read in memory. Generated and dependency folders are skipped.</span></div>
             <p id="status" role="status" aria-live="polite"></p>
           </section>
           <aside class="guide" aria-label="Scan guidance"><p class="eyebrow">WHAT TO EXPECT</p><h2>A clear starting point for review.</h2>
@@ -67,11 +67,17 @@
           <div id="summaryStats" class="stats" aria-label="Scan summary"></div>
           <div class="report-toolbar"><p id="reportTime" class="muted"></p><div class="buttons"><button id="exportJson" class="secondary" type="button" disabled>Download JSON</button><button id="exportText" class="secondary" type="button" disabled>Download report</button></div></div>
           <p class="muted export-note">Reports include flagged source snippets. Review them before sharing.</p>
-          <details id="scanFiles" class="panel compact-panel"><summary id="scanFilesSummary">Files in this scan</summary><ul id="scanFilesList" class="file-list"></ul></details>
+          <details id="scanFiles" class="panel compact-panel"><summary id="scanFilesSummary">Files in this scan</summary><ul id="scanFilesList" class="file-tree"></ul></details>
           <div id="analysisWarnings" class="analysis-warnings" role="status" hidden></div>
           <details id="codeFindings" class="panel code-findings" open>
             <summary>Code findings <span class="muted">· Rule results and source evidence</span></summary>
             <div class="section-heading"><h2 id="findingsTitle">Rule findings</h2><label class="filter-label" for="severityFilter">Severity <select id="severityFilter"><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label></div><p class="muted">CWE (Common Weakness Enumeration) names describe the kind of software weakness.</p><div id="results" aria-live="polite"></div></details>
+          <section id="projectSection" class="reference-section" aria-labelledby="projectTitle" hidden>
+            <div class="section-heading"><h2 id="projectTitle">Cross-file connections</h2><span class="badge">Python project analysis</span></div>
+            <p id="projectSummary"></p><div id="projectWarnings" role="status"></div><div id="projectFlows"></div>
+            <details class="panel compact-panel"><summary>Explore import and call connections</summary><ul id="projectLinks" class="file-list"></ul></details>
+            <p id="projectNotice" class="notice"></p>
+          </section>
           <section id="aiSection" class="reference-section" aria-labelledby="aiTitle" hidden><div class="section-heading"><h2 id="aiTitle">AI explanations</h2><span class="badge">Unverified model output</span></div><p id="aiStatus" class="muted"></p><div id="aiResults"></div></section>
           <section id="dependenciesSection" class="reference-section" aria-labelledby="dependenciesTitle" hidden>
             <div class="section-heading"><h2 id="dependenciesTitle">Dependency review</h2><span class="badge">OSV-reported matches</span></div>

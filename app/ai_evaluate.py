@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -114,9 +114,18 @@ def add_review(path, case_id, finding_index, reviewer, ratings, rationale):
     entry = target(report, case_id, finding_index)
     if not reviewer.strip() or len(reviewer) > 200 or not rationale.strip() or len(rationale) > 4000:
         raise ValueError('Provide a reviewer identifier (up to 200 characters) and rationale (up to 4000 characters).')
+    # Coarse Windows clocks can timestamp consecutive corrections identically.
+    # Keep sequential reviews ordered without relying on random UUID ordering.
+    created = datetime.fromisoformat(now())
+    report_hash = digest(path)
+    for previous_path in review_directory(path).glob('*.json'):
+        previous = json.loads(previous_path.read_text(encoding='utf-8'))
+        if (previous.get('report_sha256') == report_hash
+                and previous.get('case_id') == case_id and previous.get('finding_index') == finding_index):
+            created = max(created, datetime.fromisoformat(previous['created_at']) + timedelta(microseconds=1))
     review = {'review_id': str(uuid4()), 'run_id': report['run_id'], 'report_sha256': digest(path),
               'case_id': case_id, 'finding_index': finding_index, 'rule_id': entry['rule_id'],
-              'reviewer': reviewer.strip(), 'created_at': now(), 'rubric_version': RUBRIC_VERSION,
+              'reviewer': reviewer.strip(), 'created_at': created.isoformat(), 'rubric_version': RUBRIC_VERSION,
               'ratings': ratings, 'score': score_review(ratings), 'rationale': rationale.strip()}
     destination = review_directory(path) / (review['review_id'] + '.json')
     write_new(destination, review)

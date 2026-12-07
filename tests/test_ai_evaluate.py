@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from urllib.error import URLError
 
 from app.ai import LocalAI
@@ -63,8 +63,9 @@ class EvaluationTests(unittest.TestCase):
             write_new(path, report)
             before = path.read_bytes()
             ratings = {'correctness': 1, 'evidence': 1, 'remediation': 1}
-            first = add_review(path, 'python_eval_positive', 0, 'reviewer-A', ratings, 'Needs clearer evidence.')
-            second = add_review(path, 'python_eval_positive', 0, 'reviewer-A', {key: 2 for key in ratings}, 'Corrected review after checking the line.')
+            with patch('app.ai_evaluate.now', return_value='2026-12-06T12:00:00+00:00'):
+                first = add_review(path, 'python_eval_positive', 0, 'reviewer-A', ratings, 'Needs clearer evidence.')
+                second = add_review(path, 'python_eval_positive', 0, 'reviewer-A', {key: 2 for key in ratings}, 'Corrected review after checking the line.')
             self.assertNotEqual(first, second)
             self.assertTrue(first.exists())
             self.assertEqual(path.read_bytes(), before)

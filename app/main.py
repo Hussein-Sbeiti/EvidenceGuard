@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
+from app.project_analysis import analyze_project
 from app.ai import LocalAI
 from app.intelligence import CVE_PATTERN, MAX_LOOKUPS, Intelligence, validate_cve
 from app.scanner import SUPPORTED_EXTENSIONS, analyze_source, display_filename
@@ -14,7 +15,7 @@ from app.manifests import MANIFEST_FILENAMES, MAX_SCAN_ENTRIES, is_manifest, par
 from app.dependency_intelligence import DependencyIntelligence, MAX_OSV_REQUESTS, MAX_OSV_SECONDS
 
 
-app = FastAPI(title="Local Vulnerability Scanner")
+app = FastAPI(title="Evidence Guard")
 app.add_middleware(LocalOnlyMiddleware)
 local_ai = LocalAI()
 intelligence = Intelligence()
@@ -111,6 +112,7 @@ async def scan(files: list[UploadFile], online_lookup: bool = False, dependency_
     scanned_files: list[dict[str, object]] = []
     skipped_files: list[dict[str, str]] = []
     findings = []
+    project_sources = {}
     analysis_warnings = []
     dependencies = []
     manifest_issues = []
@@ -151,6 +153,9 @@ async def scan(files: list[UploadFile], online_lookup: bool = False, dependency_
             dependencies.extend(inventory)
             manifest_issues.extend(issues)
             continue
+        if filename in project_sources:
+            raise HTTPException(status_code=400, detail=f"Duplicate source path: {filename}")
+        project_sources[filename] = source
         file_findings, warnings = await run_in_threadpool(analyze_source, filename, source)
         findings.extend(file_findings)
         analysis_warnings.extend({"file": filename, "message": warning} for warning in warnings)
@@ -169,6 +174,7 @@ async def scan(files: list[UploadFile], online_lookup: bool = False, dependency_
             detail={"message": "No supported UTF-8 text source files or dependency manifests were found.", "skipped_files": skipped_files},
         )
 
+    project_analysis = await run_in_threadpool(analyze_project, project_sources)
     severity_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
     findings.sort(key=lambda finding: (severity_order[finding.severity], finding.file, finding.line))
     references = []
@@ -181,6 +187,7 @@ async def scan(files: list[UploadFile], online_lookup: bool = False, dependency_
     advisory_count = sum(not advisory.get("withdrawn") for result in dependency_results for advisory in result["advisories"])
     ai_result = await run_in_threadpool(local_ai.explain, findings, ai_explain)
     return {
+        "project_analysis": project_analysis,
         "ai": ai_result,
         "files_scanned": scanned_files,
         "skipped_files": skipped_files,

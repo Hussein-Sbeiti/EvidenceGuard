@@ -21,10 +21,10 @@ class MacReleaseTests(unittest.TestCase):
     def package(self, arch, **changes):
         metadata = {'platform': 'darwin', 'architecture': arch, 'release': {'app_version': '0.1.0-preview'},
                     'source_commit': 'a' * 40, 'source_tree_dirty': False, **changes}
-        path = self.root / f'VulnAI-Scanner-darwin-{arch}.zip'
+        path = self.root / f'EvidenceGuard-darwin-{arch}.zip'
         with zipfile.ZipFile(path, 'w') as archive:
-            archive.writestr('VulnAI-Scanner.app/Contents/Resources/build-info.json', json.dumps(metadata))
-            archive.writestr('VulnAI-Scanner.app/Contents/MacOS/VulnAI-Scanner', b'test executable placeholder')
+            archive.writestr('EvidenceGuard.app/Contents/Resources/build-info.json', json.dumps(metadata))
+            archive.writestr('EvidenceGuard.app/Contents/MacOS/EvidenceGuard', b'test executable placeholder')
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         path.with_name(path.name + '.sha256').write_text(digest + '  ' + path.name + '\n')
         return path
@@ -44,7 +44,7 @@ class MacReleaseTests(unittest.TestCase):
         self.assertEqual(len(result['verified_files']), 4)
 
     def test_modified_archive_or_wrong_checksum_filename_rejected(self):
-        path = self.root / 'VulnAI-Scanner-darwin-arm64.zip'
+        path = self.root / 'EvidenceGuard-darwin-arm64.zip'
         path.write_bytes(path.read_bytes() + b'changed')
         with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
             verified_files(self.root, 'v0.1.0-preview')
@@ -68,7 +68,7 @@ class MacReleaseTests(unittest.TestCase):
             verified_files(self.root, 'v0.1.0-preview')
 
     def test_upload_adds_only_mac_files_without_overwriting_linux_assets(self):
-        response = Mock(stdout=json.dumps({'assets': [{'name': 'VulnAI-Scanner-linux-x86_64.tar.gz'}]}))
+        response = Mock(stdout=json.dumps({'assets': [{'name': 'EvidenceGuard-linux-x86_64.tar.gz'}]}))
         with patch('desktop.publish_macos.subprocess.run', return_value=response) as command:
             result = publish(self.root, 'v0.1.0-preview', 'owner/repo')
         self.assertTrue(result['published'])
@@ -80,7 +80,7 @@ class MacReleaseTests(unittest.TestCase):
         self.assertTrue(all('darwin-' in name for name in result['files']))
 
     def test_existing_mac_asset_prevents_any_upload(self):
-        response = Mock(stdout=json.dumps({'assets': [{'name': 'VulnAI-Scanner-darwin-arm64.zip'}]}))
+        response = Mock(stdout=json.dumps({'assets': [{'name': 'EvidenceGuard-darwin-arm64.zip'}]}))
         with patch('desktop.publish_macos.subprocess.run', return_value=response) as command:
             with self.assertRaisesRegex(ValueError, 'already exist'):
                 publish(self.root, 'v0.1.0-preview', 'owner/repo')
